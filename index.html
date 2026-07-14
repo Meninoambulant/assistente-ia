@@ -5,17 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assistente Virtual IA</title>
     <style>
-        /* ================= DESIGN SYSTEM (Baseado em ChatGPT/Gemini) ================= */
+        /* ================= DESIGN SYSTEM ================= */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 
         :root {
-            --bg-main: #212121; /* Fundo principal escuro */
-            --bg-sidebar: #171717; /* Fundo do menu lateral */
-            --bg-input: #2f2f2f; /* Fundo da caixa de texto */
-            --text-primary: #ececec;
-            --text-secondary: #b4b4b4;
-            --accent-color: #10a37f; /* Verde estilo ChatGPT */
-            --code-bg: #0d0d0d;
+            --bg-main: #212121; --bg-sidebar: #171717; --bg-input: #2f2f2f;
+            --text-primary: #ececec; --text-secondary: #b4b4b4;
+            --accent-color: #10a37f; --code-bg: #0d0d0d;
         }
 
         body { background-color: var(--bg-main); color: var(--text-primary); height: 100vh; display: flex; overflow: hidden; }
@@ -32,14 +28,26 @@
         .chat-item:hover { background: #2f2f2f; }
         .chat-item.ativo { background: #343434; font-weight: bold; }
 
-        #btn-limpar { margin: 10px; padding: 12px; background: #3a1a1a; color: #ff6b6b; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-acao-sidebar { margin: 10px; padding: 12px; background: #2f2f2f; color: var(--text-primary); border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-acao-sidebar.danger { background: #3a1a1a; color: #ff6b6b; margin-top: 0;}
+
+        /* ================= MODAL DE CONFIGURAÇÃO ================= */
+        #config-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #2f2f2f; padding: 25px; border-radius: 12px; z-index: 200; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 1px solid #4d4d4d; }
+        #config-modal h3 { margin-bottom: 15px; color: var(--accent-color); }
+        #config-modal input { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #4d4d4d; background: #1a1a1a; color: white; margin-bottom: 15px; }
+        #config-modal button { padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-salvar { background: var(--accent-color); color: white; }
+        .btn-cancelar { background: #4d4d4d; color: white; margin-left: 10px; }
 
         /* ================= MAIN CHAT AREA ================= */
         #main-area { flex: 1; display: flex; flex-direction: column; position: relative; width: 100%; }
-
-        #header { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #2f2f2f; }
+        #header { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #2f2f2f; }
+        
+        .header-left { display: flex; align-items: center; }
         #btn-menu { background: transparent; border: none; color: white; font-size: 1.5rem; cursor: pointer; margin-right: 15px; }
         #chat-titulo { font-weight: 600; color: var(--text-secondary); font-size: 1rem; }
+        
+        #btn-config-top { background: transparent; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; }
 
         #chat-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; }
 
@@ -50,78 +58,72 @@
         .sugestao-btn { background: #2f2f2f; border: 1px solid #4d4d4d; color: var(--text-secondary); padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
         .sugestao-btn:hover { background: #3a3a3a; }
 
-        /* ================= MESSAGES ================= */
+        /* ================= MESSAGES & MARKDOWN ================= */
         .message-wrapper { display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; width: 100%; }
-        
         .message { padding: 15px 20px; line-height: 1.6; font-size: 1rem; position: relative; }
         .user-msg { background: transparent; color: white; align-self: flex-end; background: #2f2f2f; border-radius: 18px 18px 0 18px; max-width: 80%; }
         .ai-msg { background: transparent; align-self: flex-start; width: 100%; }
         
-        .ai-msg:hover .btn-acao { opacity: 1; } /* Mostra botões no PC ao passar o mouse */
-
-        /* ================= MARKDOWN & CODE BLOCKS ================= */
         pre { background: var(--code-bg); padding: 15px; border-radius: 8px; overflow-x: auto; margin: 10px 0; border: 1px solid #333; }
         code { font-family: 'Courier New', Courier, monospace; color: #a5d6ff; font-size: 0.9rem; }
         strong { color: white; }
 
-        /* ================= ACTION BUTTONS (Copy) ================= */
         .acoes-msg { display: flex; gap: 10px; margin-top: 10px; }
-        .btn-acao { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.85rem; opacity: 0.7; display: flex; align-items: center; gap: 5px; }
+        .btn-acao { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.85rem; opacity: 0.7; }
         .btn-acao:hover { color: white; opacity: 1; }
 
         /* ================= INPUT AREA ================= */
         #input-container { padding: 20px; background: var(--bg-main); display: flex; justify-content: center; position: relative; }
         .input-wrapper { display: flex; width: 100%; max-width: 800px; background: var(--bg-input); border-radius: 15px; padding: 5px 10px; border: 1px solid #4d4d4d; align-items: flex-end; }
-        .input-wrapper:focus-within { border-color: #666; }
-
         #user-input { flex: 1; background: transparent; border: none; color: white; padding: 12px; outline: none; font-size: 1rem; resize: none; max-height: 150px; overflow-y: auto; line-height: 1.5; }
-        
-        .btn-controle { background: var(--text-primary); color: var(--bg-main); border: none; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-        .btn-controle:hover { opacity: 0.8; }
+        .btn-controle { background: var(--text-primary); color: var(--bg-main); border: none; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 8px; }
         .btn-controle:disabled { background: #4d4d4d; cursor: not-allowed; }
-        
         #btn-stop { background: transparent; color: #ff6b6b; border: 1px solid #ff6b6b; display: none; position: absolute; top: -40px; left: 50%; transform: translateX(-50%); padding: 5px 15px; border-radius: 15px; font-size: 0.8rem; cursor: pointer; z-index: 10;}
-        #btn-stop:hover { background: rgba(255, 107, 107, 0.1); }
-
-        /* ================= TYPING INDICATOR (3 DOTS) ================= */
+        
         .typing-indicator { display: flex; gap: 4px; padding: 15px; }
         .dot { width: 8px; height: 8px; background: var(--text-secondary); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
         .dot:nth-child(1) { animation-delay: -0.32s; }
         .dot:nth-child(2) { animation-delay: -0.16s; }
         @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
         
-        /* OVERLAY PRO MENU MOBILE */
-        #overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 90; }
+        #overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 90; }
         #overlay.ativo { display: block; }
     </style>
 </head>
 <body>
 
-    <!-- OVERLAY ESCURO PARA O TABLET -->
-    <div id="overlay" onclick="toggleSidebar()"></div>
+    <div id="overlay" onclick="fecharModais()"></div>
 
-    <!-- SIDEBAR -->
+    <!-- MODAL DE API KEY -->
+    <div id="config-modal">
+        <h3>⚙️ Configurações</h3>
+        <p style="font-size: 0.85rem; color: #b4b4b4; margin-bottom: 10px;">Insira sua chave do Google Gemini para usar a IA inteligente.</p>
+        <input type="password" id="api-key-input" placeholder="Cole sua API Key aqui...">
+        <button class="btn-salvar" onclick="salvarApiKey()">Salvar Chave</button>
+        <button class="btn-cancelar" onclick="fecharModais()">Cancelar</button>
+    </div>
+
     <div id="sidebar">
         <button id="btn-novo-chat" onclick="iniciarNovoChat()"><span>+</span> Novo Chat</button>
         <div id="lista-chats"></div>
-        <button id="btn-limpar" onclick="limparTudo()">🗑 Limpar Histórico</button>
+        <button class="btn-acao-sidebar" onclick="abrirConfig()">⚙️ API Key</button>
+        <button class="btn-acao-sidebar danger" onclick="limparTudo()">🗑 Limpar Dados</button>
     </div>
 
-    <!-- MAIN AREA -->
     <div id="main-area">
         <div id="header">
-            <button id="btn-menu" onclick="toggleSidebar()">☰</button>
-            <span id="chat-titulo">Novo Chat</span>
+            <div class="header-left">
+                <button id="btn-menu" onclick="toggleSidebar()">☰</button>
+                <span id="chat-titulo">Novo Chat</span>
+            </div>
+            <button id="btn-config-top" onclick="abrirConfig()">⚙️</button>
         </div> 
 
-        <div id="chat-box">
-            <!-- A Tela de Boas Vindas fica aqui initially -->
-        </div>
+        <div id="chat-box"></div>
 
         <div id="input-container">
             <button id="btn-stop" onclick="pararGeracao()">⏹ Parar</button>
             <div class="input-wrapper">
-                <!-- Alterado de Input para Textarea para suportar múltiplas linhas -->
                 <textarea id="user-input" rows="1" placeholder="Mande uma mensagem para a IA..." autocomplete="off"></textarea>
                 <button id="send-btn" class="btn-controle" onclick="processarMensagem()">↑</button>
             </div>
@@ -133,14 +135,15 @@
         // 1. STATE & ARQUITETURA
         // ==========================================
         const AppState = {
-            chats: JSON.parse(localStorage.getItem("gpt_clone_chats")) || [],
+            chats: JSON.parse(localStorage.getItem("meu_projeto_ia")) || [],
+            apiKey: localStorage.getItem("minha_api_key") || "", // CADA USUÁRIO BOTA A SUA!
             idChatAtual: null,
             isDigitando: false,
             autoScroll: true,
-            abortController: null, // Novo: Para cancelar requisições
+            abortController: null,
             
             salvarBanco() {
-                localStorage.setItem("gpt_clone_chats", JSON.stringify(this.chats));
+                localStorage.setItem("meu_projeto_ia", JSON.stringify(this.chats));
                 atualizarMenuLateral();
             },
             getChatAtual() {
@@ -155,28 +158,52 @@
         const chatTitulo = document.getElementById("chat-titulo");
         const sidebar = document.getElementById("sidebar");
         const overlay = document.getElementById("overlay");
+        const configModal = document.getElementById("config-modal");
+        const apiKeyInput = document.getElementById("api-key-input");
 
-        // ==========================================
-        // 2. INICIALIZAÇÃO E UI
-        // ==========================================
         window.onload = () => {
             if (AppState.chats.length === 0) iniciarNovoChat();
             else abrirChat(AppState.chats[0].id);
+            
+            // Avisa se não tiver chave
+            if(!AppState.apiKey) setTimeout(() => abrirConfig(), 1000);
         };
 
+        // ==========================================
+        // 2. MODAIS E CONFIGURAÇÕES
+        // ==========================================
         function toggleSidebar() { 
             sidebar.classList.toggle("aberto"); 
             overlay.classList.toggle("ativo");
         }
 
-        // Auto-resize do Textarea
+        function abrirConfig() {
+            apiKeyInput.value = AppState.apiKey;
+            configModal.style.display = "block";
+            overlay.classList.add("ativo");
+            if(sidebar.classList.contains("aberto")) sidebar.classList.remove("aberto");
+        }
+
+        function fecharModais() {
+            configModal.style.display = "none";
+            sidebar.classList.remove("aberto");
+            overlay.classList.remove("ativo");
+        }
+
+        function salvarApiKey() {
+            let key = apiKeyInput.value.trim();
+            AppState.apiKey = key;
+            localStorage.setItem("minha_api_key", key);
+            fecharModais();
+            alert("Chave salva com sucesso no seu dispositivo!");
+        }
+
         userInput.addEventListener("input", function() {
             this.style.height = "auto";
             this.style.height = (this.scrollHeight) + "px";
             if(this.value === "") this.style.height = "auto";
         });
 
-        // Enviar com Enter (Shift+Enter pula linha)
         userInput.addEventListener("keydown", function(event) {
             if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
@@ -184,24 +211,23 @@
             }
         });
 
-        // Detecta se o usuário rolou a tela pra cima para desligar o auto-scroll
         chatBox.addEventListener("scroll", () => {
             const bottom = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight;
-            AppState.autoScroll = bottom < 20; // Se tiver perto do final, religa o scroll
+            AppState.autoScroll = bottom < 20; 
         });
 
         // ==========================================
-        // 3. GERENCIAMENTO DE CHATS E HISTÓRICO
+        // 3. GERENCIAMENTO DE CHATS
         // ==========================================
         function renderWelcomeScreen() {
             chatBox.innerHTML = `
                 <div id="welcome-screen">
-                    <div class="logo-ia">✧</div>
-                    <h2>Como posso ajudar hoje?</h2>
+                    <div class="logo-ia">✦</div>
+                    <h2>Como posso te ajudar hoje?</h2>
+                    <p style="margin-top:10px; font-size:0.9rem;">Powered by Google Gemini 1.5</p>
                     <div class="sugestoes-grid">
-                        <button class="sugestao-btn" onclick="inserirTexto('Me explique física quântica como se eu tivesse 5 anos')">💡 Física Quântica</button>
-                        <button class="sugestao-btn" onclick="inserirTexto('Faça um script em Python para...')">💻 Escrever Código</button>
-                        <button class="sugestao-btn" onclick="inserirTexto('Me conte uma piada sobre programadores')">🤣 Piada Nerd</button>
+                        <button class="sugestao-btn" onclick="inserirTexto('Me explique um conceito complexo de forma simples')">🧠 Explicar Conceito</button>
+                        <button class="sugestao-btn" onclick="inserirTexto('Escreva um código em JavaScript para...')">💻 Gerar Código</button>
                     </div>
                 </div>
             `;
@@ -210,7 +236,6 @@
         function inserirTexto(texto) {
             userInput.value = texto;
             userInput.focus();
-            processarMensagem();
         }
 
         function iniciarNovoChat() {
@@ -220,7 +245,6 @@
             AppState.chats.unshift(novoChat); 
             AppState.salvarBanco();
             abrirChat(novoId);
-            if(sidebar.classList.contains("aberto")) toggleSidebar();
         }
 
         function abrirChat(id) {
@@ -231,12 +255,10 @@
             chatTitulo.textContent = chat.titulo;
             chatBox.innerHTML = ""; 
             
-            if (chat.mensagens.length === 0) {
-                renderWelcomeScreen();
-            } else {
-                chat.mensagens.forEach(msg => desenharMensagemNaTela(msg.autor, msg.texto, true));
-                rolarParaFinal();
-            }
+            if (chat.mensagens.length === 0) renderWelcomeScreen();
+            else chat.mensagens.forEach(msg => desenharMensagemNaTela(msg.autor, msg.texto, true));
+            
+            rolarParaFinal();
             atualizarMenuLateral();
         }
 
@@ -247,36 +269,39 @@
                 let div = document.createElement("div");
                 div.className = `chat-item ${chat.id === AppState.idChatAtual ? 'ativo' : ''}`;
                 div.textContent = chat.titulo;
-                div.onclick = () => { abrirChat(chat.id); if(overlay.classList.contains("ativo")) toggleSidebar(); };
+                div.onclick = () => { abrirChat(chat.id); fecharModais(); };
                 listaChatsUi.appendChild(div);
             });
         }
 
         function limparTudo() {
-            if(confirm("ATENÇÃO: Isso vai apagar todas as suas conversas para sempre. Tem certeza?")) {
-                localStorage.removeItem("gpt_clone_chats");
-                AppState.chats = [];
-                iniciarNovoChat();
+            if(confirm("Isso vai apagar TUDO (Histórico e API Key). Certeza?")) {
+                localStorage.clear();
+                location.reload(); // Atualiza a página e zera tudo
             }
         }
 
         // ==========================================
-        // 4. LÓGICA DE MENSAGENS E API
+        // 4. MOTOR DA INTELIGÊNCIA REAL (GOOGLE GEMINI)
         // ==========================================
         async function processarMensagem() {
             let text = userInput.value.trim();
             if (text === "" || AppState.isDigitando) return; 
 
-            let chatAtual = AppState.getChatAtual();
+            // Se não tem chave, avisa o usuário!
+            if (!AppState.apiKey) {
+                abrirConfig();
+                alert("Você precisa inserir uma API Key do Google primeiro!");
+                return;
+            }
 
-            // Atualiza Título Dinâmico
+            let chatAtual = AppState.getChatAtual();
             if (chatAtual.mensagens.length === 0) {
                 chatAtual.titulo = text.length > 25 ? text.substring(0, 25) + "..." : text;
                 chatTitulo.textContent = chatAtual.titulo;
-                chatBox.innerHTML = ""; // Tira a tela de welcome
+                chatBox.innerHTML = ""; 
             }
 
-            // Msg Usuário
             chatAtual.mensagens.push({ autor: "user", texto: text });
             AppState.salvarBanco();
             desenharMensagemNaTela("user", text, true);
@@ -285,7 +310,6 @@
             userInput.style.height = "auto";
             rolarParaFinal();
 
-            // Cria o Loading (3 pontinhos)
             let loadingDiv = document.createElement("div");
             loadingDiv.className = "message-wrapper";
             loadingDiv.id = "loading-dots";
@@ -293,33 +317,44 @@
             chatBox.appendChild(loadingDiv);
             rolarParaFinal();
 
-            // Configurações de Estado de Geração
             AppState.isDigitando = true;
             sendBtn.disabled = true;
-            stopBtn.style.display = "block"; // Mostra botão Parar
+            stopBtn.style.display = "block";
             AppState.abortController = new AbortController();
 
             let respostaPronta = "";
             try {
-                let contexto = chatAtual.mensagens.slice(-6).map(m => `${m.autor}: ${m.texto}`).join(" | ");
-                let prompt = `Você é um assistente de IA super avançado. Formate códigos usando três crases. Histórico: [${contexto}]. Responda a nova mensagem: "${text}"`;
+                // Monta o histórico pro Gemini entender a conversa inteira
+                let instrucao = "Você é um assistente de inteligência artificial avançado, útil, e muito inteligente. Responda usando formatação Markdown quando necessário.";
+                let contexto = chatAtual.mensagens.map(m => `${m.autor === 'user' ? 'Humano' : 'IA'}: ${m.texto}`).join("\n");
                 
-                // Fetch com AbortSignal (Pra poder cancelar)
-                let resposta = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`, {
+                let promptFinal = `${instrucao}\n\nHistórico:\n${contexto}\n\nIA:`;
+
+                // CONEXÃO COM O SERVIDOR ORIGINAL DO GOOGLE GEMINI
+                let resposta = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${AppState.apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        "contents": [{"parts": [{"text": promptFinal}]}]
+                    }),
                     signal: AppState.abortController.signal
                 });
-                respostaPronta = await resposta.text();
+                
+                let dados = await resposta.json();
+                
+                if(dados.error) throw new Error(dados.error.message);
+                
+                respostaPronta = dados.candidates[0].content.parts[0].text;
+                
             } catch (e) {
                 if (e.name === 'AbortError') respostaPronta = "*[Geração interrompida pelo usuário]*";
-                else respostaPronta = "Erro de conexão.";
+                else respostaPronta = "⚠️ Erro na API do Google. Sua chave está correta? Erro: " + e.message;
             }
 
-            // Limpeza pós-geração
             const loader = document.getElementById("loading-dots");
             if(loader) chatBox.removeChild(loader); 
             stopBtn.style.display = "none";
             
-            // Inicia Máquina de Escrever
             efeitoMaquinaDeEscrever(respostaPronta, chatAtual);
         }
 
@@ -331,19 +366,15 @@
         // ==========================================
         // 5. PARSER MARKDOWN & MÁQUINA DE ESCREVER
         // ==========================================
-        
-        // Função crucial de segurança e formatação
         function formatarMarkdown(texto) {
-            // 1. Escapa HTML perigoso (Proteção XSS)
             let seguro = texto.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            
-            // 2. Renderiza Blocos de Código (```codigo```)
+            // Formata blocos de código
             seguro = seguro.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
-            
-            // 3. Negrito (**texto**)
+            // Formata códigos curtos na mesma linha
+            seguro = seguro.replace(/`([^`]+)`/g, '<code style="background:#333; padding:2px 5px; border-radius:4px;">$1</code>');
+            // Negrito
             seguro = seguro.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            
-            // 4. Quebras de Linha
+            // Quebras de Linha
             seguro = seguro.replace(/\n/g, '<br>');
             return seguro;
         }
@@ -360,21 +391,19 @@
             div.className = `message ${autor === 'user' ? 'user-msg' : 'ai-msg'}`;
             
             if (autor === 'user') {
-                div.textContent = texto; // Texto puro pro usuário
+                div.textContent = texto; 
             } else {
-                div.innerHTML = formatarMarkdown(texto); // Renderiza Markdown
-                
-                // Adiciona o botão de COPIAR
+                div.innerHTML = formatarMarkdown(texto); 
                 let barraAcoes = document.createElement("div");
                 barraAcoes.className = "acoes-msg";
-                barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${texto.replace(/"/g, '&quot;').replace(/`/g, '\\`')}\`)">📋 Copiar</button>`;
+                barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${texto.replace(/"/g, '&quot;').replace(/`/g, '\\`').replace(/\n/g, '\\n')}\`)">📋 Copiar</button>`;
                 div.appendChild(barraAcoes);
             }
             
             wrapper.appendChild(div);
             chatBox.appendChild(wrapper);
             if (instantaneo) rolarParaFinal();
-            return div; // Retorna a div para a máquina de escrever usar
+            return div; 
         }
 
         function copiarTexto(botao, texto) {
@@ -394,41 +423,38 @@
             wrapper.appendChild(div);
             chatBox.appendChild(wrapper);
             
+            // O Gemini as vezes manda respostas gigantes. Pra não demorar uma hora digitando:
+            // A gente acelera a digitação dependendo do tamanho do texto!
+            let chunk = textoFinal.length > 500 ? 3 : 1; 
             let i = 0;
-            let velocidade = 10; 
-            let textoAtual = ""; // Acumula o texto cru
+            let textoAtual = ""; 
 
             function digitar() {
-                if (!AppState.isDigitando) return; // Se clicou em Parar
+                if (!AppState.isDigitando) return; 
 
                 if (i < textoFinal.length) {
-                    textoAtual += textoFinal.charAt(i);
-                    // Aplica o Markdown a cada letra (pode piscar um pouco no código, mas é o preço do efeito real time)
+                    // Pega de 1 em 1 letra (ou de 3 em 3 se for muito grande)
+                    textoAtual += textoFinal.substring(i, i + chunk);
                     div.innerHTML = formatarMarkdown(textoAtual); 
-                    i++;
+                    i += chunk;
                     rolarParaFinal();
-                    setTimeout(digitar, velocidade); 
+                    setTimeout(digitar, 5); // velocidade super rápida
                 } else {
-                    finalizarMensagem(div, textoFinal, chatAtual);
+                    AppState.isDigitando = false;
+                    sendBtn.disabled = false;
+                    stopBtn.style.display = "none";
+                    userInput.focus(); 
+                    
+                    let barraAcoes = document.createElement("div");
+                    barraAcoes.className = "acoes-msg";
+                    barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${textoFinal.replace(/"/g, '&quot;').replace(/`/g, '\\`').replace(/\n/g, '\\n')}\`)">📋 Copiar</button>`;
+                    div.appendChild(barraAcoes);
+
+                    chatAtual.mensagens.push({ autor: "ai", texto: textoFinal });
+                    AppState.salvarBanco();
                 }
             }
             digitar();
-        }
-
-        function finalizarMensagem(div, textoFinal, chatAtual) {
-            AppState.isDigitando = false;
-            sendBtn.disabled = false;
-            stopBtn.style.display = "none";
-            userInput.focus(); 
-            
-            // Adiciona o botão copiar definitivo
-            let barraAcoes = document.createElement("div");
-            barraAcoes.className = "acoes-msg";
-            barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${textoFinal.replace(/"/g, '&quot;').replace(/`/g, '\\`')}\`)">📋 Copiar</button>`;
-            div.appendChild(barraAcoes);
-
-            chatAtual.mensagens.push({ autor: "ai", texto: textoFinal });
-            AppState.salvarBanco();
         }
     </script>
 </body>

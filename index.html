@@ -5,83 +5,142 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Assistente Virtual IA</title>
     <style>
+        /* ================= DESIGN SYSTEM (Baseado em ChatGPT/Gemini) ================= */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 
         :root {
-            --bg-color: #0d1117; 
-            --text-color: #e6edf3; 
-            --border-color: #2f81f7;
-            --ai-msg-bg: rgba(47, 129, 247, 0.1); 
-            --shadow: 0 0 10px rgba(47, 129, 247, 0.5); 
+            --bg-main: #212121; /* Fundo principal escuro */
+            --bg-sidebar: #171717; /* Fundo do menu lateral */
+            --bg-input: #2f2f2f; /* Fundo da caixa de texto */
+            --text-primary: #ececec;
+            --text-secondary: #b4b4b4;
+            --accent-color: #10a37f; /* Verde estilo ChatGPT */
+            --code-bg: #0d0d0d;
         }
 
-        body { background-color: var(--bg-color); color: var(--text-color); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; padding-bottom: 90px; }
-        
-        #app-wrapper { width: 90%; max-width: 600px; height: 80vh; position: relative; display: flex; background: #161b22; border: 1px solid #30363d; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); overflow: hidden; }
+        body { background-color: var(--bg-main); color: var(--text-primary); height: 100vh; display: flex; overflow: hidden; }
 
-        /* MENU LATERAL (SIDEBAR) */
-        #sidebar { width: 250px; height: 100%; background: #0d1117; border-right: 1px solid #30363d; position: absolute; left: -250px; top: 0; transition: left 0.3s ease; z-index: 10; display: flex; flex-direction: column; }
-        #sidebar.aberto { left: 0; } 
-        #btn-novo-chat { background: transparent; color: var(--text-color); border: 1px solid #30363d; margin: 15px; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        #btn-novo-chat:hover { background: #21262d; border-color: #8b949e; }
+        /* ================= SIDEBAR ================= */
+        #sidebar { width: 260px; height: 100%; background: var(--bg-sidebar); display: flex; flex-direction: column; transition: transform 0.3s ease; position: absolute; z-index: 100; transform: translateX(-100%); }
+        #sidebar.aberto { transform: translateX(0); }
+        
+        #btn-novo-chat { margin: 10px; padding: 12px; background: transparent; border: 1px solid #4d4d4d; color: white; border-radius: 8px; cursor: pointer; text-align: left; font-weight: 500; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+        #btn-novo-chat:hover { background: #2f2f2f; }
+        
         #lista-chats { flex: 1; overflow-y: auto; padding: 0 10px; }
-        .chat-item { padding: 12px; margin-bottom: 8px; background: #161b22; border-radius: 6px; cursor: pointer; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: 0.2s; }
-        .chat-item:hover { background: #21262d; }
-        .chat-item.ativo { border-left: 3px solid var(--border-color); background: #21262d; }
+        .chat-item { padding: 12px; margin-bottom: 5px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-item:hover { background: #2f2f2f; }
+        .chat-item.ativo { background: #343434; font-weight: bold; }
 
-        /* ÁREA DO CHAT */
-        #chat-container { flex: 1; display: flex; flex-direction: column; width: 100%; transition: margin-left 0.3s ease; }
-        #chat-header { display: flex; align-items: center; padding: 18px; border-bottom: 1px solid #30363d; font-size: 1.1rem; font-weight: 600; color: var(--border-color); }
-        #btn-menu { background: transparent; border: none; color: var(--text-color); font-size: 1.5rem; cursor: pointer; margin-right: 15px; }
-        #chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        #btn-limpar { margin: 10px; padding: 12px; background: #3a1a1a; color: #ff6b6b; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        /* ================= MAIN CHAT AREA ================= */
+        #main-area { flex: 1; display: flex; flex-direction: column; position: relative; width: 100%; }
+
+        #header { height: 60px; display: flex; align-items: center; padding: 0 20px; border-bottom: 1px solid #2f2f2f; }
+        #btn-menu { background: transparent; border: none; color: white; font-size: 1.5rem; cursor: pointer; margin-right: 15px; }
+        #chat-titulo { font-weight: 600; color: var(--text-secondary); font-size: 1rem; }
+
+        #chat-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; }
+
+        /* ================= WELCOME SCREEN ================= */
+        #welcome-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); text-align: center; }
+        .logo-ia { font-size: 3rem; margin-bottom: 15px; background: linear-gradient(90deg, #10a37f, #3498db); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .sugestoes-grid { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+        .sugestao-btn { background: #2f2f2f; border: 1px solid #4d4d4d; color: var(--text-secondary); padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+        .sugestao-btn:hover { background: #3a3a3a; }
+
+        /* ================= MESSAGES ================= */
+        .message-wrapper { display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; width: 100%; }
         
-        .message { padding: 14px 18px; border-radius: 10px; max-width: 85%; word-wrap: break-word; line-height: 1.5; font-size: 1rem; }
-        .user-msg { background: #238636; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 2px; }
-        .ai-msg { background: var(--ai-msg-bg); border: 1px solid #30363d; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .message { padding: 15px 20px; line-height: 1.6; font-size: 1rem; position: relative; }
+        .user-msg { background: transparent; color: white; align-self: flex-end; background: #2f2f2f; border-radius: 18px 18px 0 18px; max-width: 80%; }
+        .ai-msg { background: transparent; align-self: flex-start; width: 100%; }
         
-        #input-area { display: flex; padding: 15px; border-top: 1px solid #30363d; background: #0d1117; }
-        #user-input { flex: 1; background: #0d1117; border: 1px solid #30363d; color: var(--text-color); padding: 12px 15px; outline: none; border-radius: 8px; font-size: 1rem; }
-        #user-input:focus { border-color: var(--border-color); }
-        #send-btn { background: var(--border-color); color: #ffffff; border: none; padding: 0 20px; margin-left: 10px; font-weight: 600; cursor: pointer; border-radius: 8px; transition: 0.2s; }
-        #send-btn:active { transform: scale(0.97); }
-        #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .ai-msg:hover .btn-acao { opacity: 1; } /* Mostra botões no PC ao passar o mouse */
+
+        /* ================= MARKDOWN & CODE BLOCKS ================= */
+        pre { background: var(--code-bg); padding: 15px; border-radius: 8px; overflow-x: auto; margin: 10px 0; border: 1px solid #333; }
+        code { font-family: 'Courier New', Courier, monospace; color: #a5d6ff; font-size: 0.9rem; }
+        strong { color: white; }
+
+        /* ================= ACTION BUTTONS (Copy) ================= */
+        .acoes-msg { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-acao { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.85rem; opacity: 0.7; display: flex; align-items: center; gap: 5px; }
+        .btn-acao:hover { color: white; opacity: 1; }
+
+        /* ================= INPUT AREA ================= */
+        #input-container { padding: 20px; background: var(--bg-main); display: flex; justify-content: center; position: relative; }
+        .input-wrapper { display: flex; width: 100%; max-width: 800px; background: var(--bg-input); border-radius: 15px; padding: 5px 10px; border: 1px solid #4d4d4d; align-items: flex-end; }
+        .input-wrapper:focus-within { border-color: #666; }
+
+        #user-input { flex: 1; background: transparent; border: none; color: white; padding: 12px; outline: none; font-size: 1rem; resize: none; max-height: 150px; overflow-y: auto; line-height: 1.5; }
         
-        .loading-text { font-style: italic; opacity: 0.7; animation: pulse 1.5s infinite alternate; color: #8b949e; border: none; background: transparent; }
-        @keyframes pulse { from { opacity: 0.4; } to { opacity: 0.8; } }
+        .btn-controle { background: var(--text-primary); color: var(--bg-main); border: none; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .btn-controle:hover { opacity: 0.8; }
+        .btn-controle:disabled { background: #4d4d4d; cursor: not-allowed; }
+        
+        #btn-stop { background: transparent; color: #ff6b6b; border: 1px solid #ff6b6b; display: none; position: absolute; top: -40px; left: 50%; transform: translateX(-50%); padding: 5px 15px; border-radius: 15px; font-size: 0.8rem; cursor: pointer; z-index: 10;}
+        #btn-stop:hover { background: rgba(255, 107, 107, 0.1); }
+
+        /* ================= TYPING INDICATOR (3 DOTS) ================= */
+        .typing-indicator { display: flex; gap: 4px; padding: 15px; }
+        .dot { width: 8px; height: 8px; background: var(--text-secondary); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+        
+        /* OVERLAY PRO MENU MOBILE */
+        #overlay { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 90; }
+        #overlay.ativo { display: block; }
     </style>
 </head>
 <body>
 
-    <div id="app-wrapper">
-        <div id="sidebar">
-            <button id="btn-novo-chat" onclick="iniciarNovoChat()">+ Novo Chat</button>
-            <div id="lista-chats"></div>
+    <!-- OVERLAY ESCURO PARA O TABLET -->
+    <div id="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+        <button id="btn-novo-chat" onclick="iniciarNovoChat()"><span>+</span> Novo Chat</button>
+        <div id="lista-chats"></div>
+        <button id="btn-limpar" onclick="limparTudo()">🗑 Limpar Histórico</button>
+    </div>
+
+    <!-- MAIN AREA -->
+    <div id="main-area">
+        <div id="header">
+            <button id="btn-menu" onclick="toggleSidebar()">☰</button>
+            <span id="chat-titulo">Novo Chat</span>
+        </div> 
+
+        <div id="chat-box">
+            <!-- A Tela de Boas Vindas fica aqui initially -->
         </div>
 
-        <div id="chat-container">
-            <div id="chat-header">
-                <button id="btn-menu" onclick="toggleSidebar()">☰</button>
-                <span>ASSISTENTE IA</span>
-            </div> 
-            <div id="chat-box"></div>
-            <div id="input-area">
-                <input type="text" id="user-input" placeholder="Digite sua mensagem..." autocomplete="off">
-                <button id="send-btn" onclick="processarMensagem()">Enviar</button>
+        <div id="input-container">
+            <button id="btn-stop" onclick="pararGeracao()">⏹ Parar</button>
+            <div class="input-wrapper">
+                <!-- Alterado de Input para Textarea para suportar múltiplas linhas -->
+                <textarea id="user-input" rows="1" placeholder="Mande uma mensagem para a IA..." autocomplete="off"></textarea>
+                <button id="send-btn" class="btn-controle" onclick="processarMensagem()">↑</button>
             </div>
         </div>
     </div>
 
     <script>
         // ==========================================
-        // 1. STATE MANAGEMENT (Fim das Globais soltas)
+        // 1. STATE & ARQUITETURA
         // ==========================================
         const AppState = {
-            chats: JSON.parse(localStorage.getItem("meus_chats_ia")) || [],
+            chats: JSON.parse(localStorage.getItem("gpt_clone_chats")) || [],
             idChatAtual: null,
             isDigitando: false,
+            autoScroll: true,
+            abortController: null, // Novo: Para cancelar requisições
             
             salvarBanco() {
-                localStorage.setItem("meus_chats_ia", JSON.stringify(this.chats));
+                localStorage.setItem("gpt_clone_chats", JSON.stringify(this.chats));
                 atualizarMenuLateral();
             },
             getChatAtual() {
@@ -92,207 +151,284 @@
         const chatBox = document.getElementById("chat-box");
         const userInput = document.getElementById("user-input");
         const sendBtn = document.getElementById("send-btn");
+        const stopBtn = document.getElementById("btn-stop");
+        const chatTitulo = document.getElementById("chat-titulo");
         const sidebar = document.getElementById("sidebar");
-        const listaChatsUi = document.getElementById("lista-chats");
+        const overlay = document.getElementById("overlay");
 
+        // ==========================================
+        // 2. INICIALIZAÇÃO E UI
+        // ==========================================
         window.onload = () => {
-            if (AppState.chats.length === 0) {
-                iniciarNovoChat();
-            } else {
-                abrirChat(AppState.chats[0].id);
-            }
-            atualizarMenuLateral();
+            if (AppState.chats.length === 0) iniciarNovoChat();
+            else abrirChat(AppState.chats[0].id);
         };
 
-        function toggleSidebar() { sidebar.classList.toggle("aberto"); }
-
-        function iniciarNovoChat() {
-            let novoId = Date.now(); 
-            let novoChat = {
-                id: novoId,
-                titulo: "Nova Conversa...",
-                mensagens: [{ autor: "ai", texto: "Olá! Sou o seu assistente virtual. Como posso ajudar você hoje?" }]
-            };
-            AppState.chats.unshift(novoChat); 
-            AppState.idChatAtual = novoId;
-            AppState.salvarBanco();
-            abrirChat(novoId);
-            sidebar.classList.remove("aberto"); 
+        function toggleSidebar() { 
+            sidebar.classList.toggle("aberto"); 
+            overlay.classList.toggle("ativo");
         }
 
+        // Auto-resize do Textarea
+        userInput.addEventListener("input", function() {
+            this.style.height = "auto";
+            this.style.height = (this.scrollHeight) + "px";
+            if(this.value === "") this.style.height = "auto";
+        });
+
+        // Enviar com Enter (Shift+Enter pula linha)
+        userInput.addEventListener("keydown", function(event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                processarMensagem();
+            }
+        });
+
+        // Detecta se o usuário rolou a tela pra cima para desligar o auto-scroll
+        chatBox.addEventListener("scroll", () => {
+            const bottom = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight;
+            AppState.autoScroll = bottom < 20; // Se tiver perto do final, religa o scroll
+        });
+
         // ==========================================
-        // 2. SEGURANÇA CONTRA XSS E RENDENRIZAÇÃO
+        // 3. GERENCIAMENTO DE CHATS E HISTÓRICO
         // ==========================================
+        function renderWelcomeScreen() {
+            chatBox.innerHTML = `
+                <div id="welcome-screen">
+                    <div class="logo-ia">✧</div>
+                    <h2>Como posso ajudar hoje?</h2>
+                    <div class="sugestoes-grid">
+                        <button class="sugestao-btn" onclick="inserirTexto('Me explique física quântica como se eu tivesse 5 anos')">💡 Física Quântica</button>
+                        <button class="sugestao-btn" onclick="inserirTexto('Faça um script em Python para...')">💻 Escrever Código</button>
+                        <button class="sugestao-btn" onclick="inserirTexto('Me conte uma piada sobre programadores')">🤣 Piada Nerd</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function inserirTexto(texto) {
+            userInput.value = texto;
+            userInput.focus();
+            processarMensagem();
+        }
+
+        function iniciarNovoChat() {
+            if(AppState.isDigitando) return;
+            let novoId = Date.now(); 
+            let novoChat = { id: novoId, titulo: "Nova Conversa", mensagens: [] };
+            AppState.chats.unshift(novoChat); 
+            AppState.salvarBanco();
+            abrirChat(novoId);
+            if(sidebar.classList.contains("aberto")) toggleSidebar();
+        }
+
         function abrirChat(id) {
+            if(AppState.isDigitando) return;
             AppState.idChatAtual = id;
             let chat = AppState.getChatAtual();
             
+            chatTitulo.textContent = chat.titulo;
             chatBox.innerHTML = ""; 
             
-            chat.mensagens.forEach(msg => {
-                let div = document.createElement("div");
-                div.className = `message ${msg.autor === 'user' ? 'user-msg' : 'ai-msg'}`;
-                
-                // HIGIENE DE CÓDIGO AQUI: 
-                // textContent previne que tags HTML sejam executadas
-                div.textContent = msg.texto; 
-                // Depois que tá seguro, converte as quebras de linha reais para <br> visuais
-                div.innerHTML = div.innerHTML.replace(/\n/g, '<br>');
-                
-                chatBox.appendChild(div);
-            });
-            chatBox.scrollTop = chatBox.scrollHeight;
+            if (chat.mensagens.length === 0) {
+                renderWelcomeScreen();
+            } else {
+                chat.mensagens.forEach(msg => desenharMensagemNaTela(msg.autor, msg.texto, true));
+                rolarParaFinal();
+            }
             atualizarMenuLateral();
         }
 
         function atualizarMenuLateral() {
+            const listaChatsUi = document.getElementById("lista-chats");
             listaChatsUi.innerHTML = "";
             AppState.chats.forEach(chat => {
                 let div = document.createElement("div");
                 div.className = `chat-item ${chat.id === AppState.idChatAtual ? 'ativo' : ''}`;
                 div.textContent = chat.titulo;
-                div.onclick = () => { abrirChat(chat.id); sidebar.classList.remove("aberto"); };
+                div.onclick = () => { abrirChat(chat.id); if(overlay.classList.contains("ativo")) toggleSidebar(); };
                 listaChatsUi.appendChild(div);
             });
         }
 
-        // ==========================================
-        // LÓGICA DE PROCESSAMENTO
-        // ==========================================
-        userInput.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") processarMensagem();
-        });
+        function limparTudo() {
+            if(confirm("ATENÇÃO: Isso vai apagar todas as suas conversas para sempre. Tem certeza?")) {
+                localStorage.removeItem("gpt_clone_chats");
+                AppState.chats = [];
+                iniciarNovoChat();
+            }
+        }
 
+        // ==========================================
+        // 4. LÓGICA DE MENSAGENS E API
+        // ==========================================
         async function processarMensagem() {
             let text = userInput.value.trim();
             if (text === "" || AppState.isDigitando) return; 
 
             let chatAtual = AppState.getChatAtual();
 
-            if (chatAtual.mensagens.length === 1) {
+            // Atualiza Título Dinâmico
+            if (chatAtual.mensagens.length === 0) {
                 chatAtual.titulo = text.length > 25 ? text.substring(0, 25) + "..." : text;
+                chatTitulo.textContent = chatAtual.titulo;
+                chatBox.innerHTML = ""; // Tira a tela de welcome
             }
 
-            // Salva apenas o texto puro (Seguro para o DB)
+            // Msg Usuário
             chatAtual.mensagens.push({ autor: "user", texto: text });
             AppState.salvarBanco();
-            abrirChat(AppState.idChatAtual); 
+            desenharMensagemNaTela("user", text, true);
+            
             userInput.value = "";
+            userInput.style.height = "auto";
+            rolarParaFinal();
 
-            let textoMinusculo = text.toLowerCase();
-
+            // Cria o Loading (3 pontinhos)
             let loadingDiv = document.createElement("div");
-            loadingDiv.className = "message ai-msg loading-text";
+            loadingDiv.className = "message-wrapper";
+            loadingDiv.id = "loading-dots";
+            loadingDiv.innerHTML = `<div class="message ai-msg"><div class="typing-indicator"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
             chatBox.appendChild(loadingDiv);
-            chatBox.scrollTop = chatBox.scrollHeight;
+            rolarParaFinal();
 
-            const frasesLoading = ["Processando...", "Analisando dados...", "Formulando resposta..."];
-            let frame = 0;
-            loadingDiv.textContent = frasesLoading[0]; 
-            let intervaloLoading = setInterval(() => {
-                frame = (frame + 1) % frasesLoading.length;
-                loadingDiv.textContent = frasesLoading[frame];
-            }, 600);
-
-            let pediuDicionario = textoMinusculo.includes("significado de") || textoMinusculo.includes("o que significa") || textoMinusculo.includes("defina ");
-            let pesquisaForte = textoMinusculo.includes("o que é") || textoMinusculo.includes("quem foi");
-
-            setTimeout(async () => {
-                let respostaPronta = "";
-                try {
-                    if (pediuDicionario) respostaPronta = await buscarNoDicionario(textoMinusculo);
-                    else if (pesquisaForte) respostaPronta = await buscarNaWikipedia(textoMinusculo);
-                    else respostaPronta = await falarComCerebroGlobal();
-                } catch (e) {
-                    respostaPronta = "Desculpe, ocorreu um erro de rede. Pode tentar novamente?";
-                }
-
-                clearInterval(intervaloLoading); 
-                chatBox.removeChild(loadingDiv); 
-                
-                exibirMensagemIA(respostaPronta, chatAtual);
-
-            }, 500); 
-        }
-
-        // ==========================================
-        // CÉREBRO LLM & APIS
-        // ==========================================
-        async function falarComCerebroGlobal() {
-            let personalidade = "Você é um assistente virtual profissional e educado.";
-            
-            // Pega o histórico DINAMICAMENTE do chat atual!
-            let historicoRecente = AppState.getChatAtual().mensagens.slice(-8).map(m => `${m.autor}: ${m.texto}`).join(" | ");
-            
-            // A última mensagem do usuário é a última do array
-            let ultimaMensagem = AppState.getChatAtual().mensagens.slice(-1)[0].texto;
-
-            let promptCompleto = `${personalidade} Histórico: [${historicoRecente}]. Gere a sua próxima resposta para: "${ultimaMensagem}"`;
-
-            try {
-                let resposta = await fetch(`https://text.pollinations.ai/${encodeURIComponent(promptCompleto)}`);
-                return await resposta.text();
-            } catch (erro) {
-                throw erro;
-            }
-        }
-
-        async function buscarNoDicionario(frase) {
-            let palavra = frase.replace(/o que significa/g, '').replace(/significado de/g, '').replace(/defina/g, '').replace(/[?!.]/g, '').trim().split(" ")[0];
-            try {
-                let res = await fetch(`https://api.dicionario-aberto.net/word/${encodeURIComponent(palavra)}`);
-                let dados = await res.json();
-                if (dados && dados.length > 0 && dados[0].xml) {
-                    let match = dados[0].xml.match(/<def>(.*?)<\/def>/);
-                    if (match && match[1]) return `Segundo o dicionário: ` + match[1].replace(/<[^>]*>/g, '').trim();
-                }
-                return await falarComCerebroGlobal();
-            } catch (e) { throw e; }
-        }
-
-        async function buscarNaWikipedia(frase) {
-            let termoPesquisa = frase.toLowerCase().replace(/[?!.]/g, '').replace(/oque e|oque é|o que e|o que é|oq e|oq é|quem foi|quem e|quem é/g, '').replace(/um |uma |o |a /g, '').trim();
-            if (termoPesquisa.length > 0) termoPesquisa = termoPesquisa.charAt(0).toUpperCase() + termoPesquisa.slice(1);
-            termoPesquisa = termoPesquisa.replace(/ /g, '_');
-
-            try {
-                let res = await fetch(`https://pt.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termoPesquisa)}`);
-                let dados = await res.json();
-                if (dados.type === 'standard' || dados.extract) return dados.extract;
-                else return await falarComCerebroGlobal(); 
-            } catch (e) { throw e; }
-        }
-
-        // ==========================================
-        // OUTPUT E RENDERIZAÇÃO
-        // ==========================================
-        function exibirMensagemIA(textoFinal, chatAtual) {
-            let aiMsgDiv = document.createElement("div");
-            aiMsgDiv.className = "message ai-msg";
-            chatBox.appendChild(aiMsgDiv);
-            
+            // Configurações de Estado de Geração
             AppState.isDigitando = true;
-            sendBtn.disabled = true; 
+            sendBtn.disabled = true;
+            stopBtn.style.display = "block"; // Mostra botão Parar
+            AppState.abortController = new AbortController();
+
+            let respostaPronta = "";
+            try {
+                let contexto = chatAtual.mensagens.slice(-6).map(m => `${m.autor}: ${m.texto}`).join(" | ");
+                let prompt = `Você é um assistente de IA super avançado. Formate códigos usando três crases. Histórico: [${contexto}]. Responda a nova mensagem: "${text}"`;
+                
+                // Fetch com AbortSignal (Pra poder cancelar)
+                let resposta = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`, {
+                    signal: AppState.abortController.signal
+                });
+                respostaPronta = await resposta.text();
+            } catch (e) {
+                if (e.name === 'AbortError') respostaPronta = "*[Geração interrompida pelo usuário]*";
+                else respostaPronta = "Erro de conexão.";
+            }
+
+            // Limpeza pós-geração
+            const loader = document.getElementById("loading-dots");
+            if(loader) chatBox.removeChild(loader); 
+            stopBtn.style.display = "none";
+            
+            // Inicia Máquina de Escrever
+            efeitoMaquinaDeEscrever(respostaPronta, chatAtual);
+        }
+
+        function pararGeracao() {
+            if (AppState.abortController) AppState.abortController.abort();
+            AppState.isDigitando = false;
+        }
+
+        // ==========================================
+        // 5. PARSER MARKDOWN & MÁQUINA DE ESCREVER
+        // ==========================================
+        
+        // Função crucial de segurança e formatação
+        function formatarMarkdown(texto) {
+            // 1. Escapa HTML perigoso (Proteção XSS)
+            let seguro = texto.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            
+            // 2. Renderiza Blocos de Código (```codigo```)
+            seguro = seguro.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+            
+            // 3. Negrito (**texto**)
+            seguro = seguro.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // 4. Quebras de Linha
+            seguro = seguro.replace(/\n/g, '<br>');
+            return seguro;
+        }
+
+        function rolarParaFinal() {
+            if (AppState.autoScroll) chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function desenharMensagemNaTela(autor, texto, instantaneo = false) {
+            let wrapper = document.createElement("div");
+            wrapper.className = "message-wrapper";
+            
+            let div = document.createElement("div");
+            div.className = `message ${autor === 'user' ? 'user-msg' : 'ai-msg'}`;
+            
+            if (autor === 'user') {
+                div.textContent = texto; // Texto puro pro usuário
+            } else {
+                div.innerHTML = formatarMarkdown(texto); // Renderiza Markdown
+                
+                // Adiciona o botão de COPIAR
+                let barraAcoes = document.createElement("div");
+                barraAcoes.className = "acoes-msg";
+                barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${texto.replace(/"/g, '&quot;').replace(/`/g, '\\`')}\`)">📋 Copiar</button>`;
+                div.appendChild(barraAcoes);
+            }
+            
+            wrapper.appendChild(div);
+            chatBox.appendChild(wrapper);
+            if (instantaneo) rolarParaFinal();
+            return div; // Retorna a div para a máquina de escrever usar
+        }
+
+        function copiarTexto(botao, texto) {
+            navigator.clipboard.writeText(texto).then(() => {
+                let original = botao.innerHTML;
+                botao.innerHTML = "✓ Copiado!";
+                setTimeout(() => botao.innerHTML = original, 2000);
+            });
+        }
+
+        function efeitoMaquinaDeEscrever(textoFinal, chatAtual) {
+            let wrapper = document.createElement("div");
+            wrapper.className = "message-wrapper";
+            
+            let div = document.createElement("div");
+            div.className = "message ai-msg";
+            wrapper.appendChild(div);
+            chatBox.appendChild(wrapper);
+            
             let i = 0;
+            let velocidade = 10; 
+            let textoAtual = ""; // Acumula o texto cru
 
             function digitar() {
+                if (!AppState.isDigitando) return; // Se clicou em Parar
+
                 if (i < textoFinal.length) {
-                    // textContent é seguro contra XSS durante a digitação
-                    aiMsgDiv.textContent += textoFinal.charAt(i); 
+                    textoAtual += textoFinal.charAt(i);
+                    // Aplica o Markdown a cada letra (pode piscar um pouco no código, mas é o preço do efeito real time)
+                    div.innerHTML = formatarMarkdown(textoAtual); 
                     i++;
-                    chatBox.scrollTop = chatBox.scrollHeight; 
-                    setTimeout(digitar, 15); 
+                    rolarParaFinal();
+                    setTimeout(digitar, velocidade); 
                 } else {
-                    AppState.isDigitando = false;
-                    sendBtn.disabled = false;
-                    userInput.focus(); 
-                    
-                    // Salva o texto PURO no banco de dados (A conversão pra HTML ocorre só na função abrirChat)
-                    chatAtual.mensagens.push({ autor: "ai", texto: textoFinal });
-                    AppState.salvarBanco();
+                    finalizarMensagem(div, textoFinal, chatAtual);
                 }
             }
             digitar();
+        }
+
+        function finalizarMensagem(div, textoFinal, chatAtual) {
+            AppState.isDigitando = false;
+            sendBtn.disabled = false;
+            stopBtn.style.display = "none";
+            userInput.focus(); 
+            
+            // Adiciona o botão copiar definitivo
+            let barraAcoes = document.createElement("div");
+            barraAcoes.className = "acoes-msg";
+            barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${textoFinal.replace(/"/g, '&quot;').replace(/`/g, '\\`')}\`)">📋 Copiar</button>`;
+            div.appendChild(barraAcoes);
+
+            chatAtual.mensagens.push({ autor: "ai", texto: textoFinal });
+            AppState.salvarBanco();
         }
     </script>
 </body>

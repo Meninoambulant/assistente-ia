@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assistente Virtual IA</title>
+    <title>Assistente Virtual IA - Multimodal</title>
     <style>
         /* ================= DESIGN SYSTEM ================= */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -16,7 +16,6 @@
 
         body { background-color: var(--bg-main); color: var(--text-primary); height: 100vh; display: flex; overflow: hidden; }
 
-        /* ================= SIDEBAR ================= */
         #sidebar { width: 260px; height: 100%; background: var(--bg-sidebar); display: flex; flex-direction: column; transition: transform 0.3s ease; position: absolute; z-index: 100; transform: translateX(-100%); }
         #sidebar.aberto { transform: translateX(0); }
         
@@ -28,30 +27,39 @@
         .chat-item:hover { background: #2f2f2f; }
         .chat-item.ativo { background: #343434; font-weight: bold; }
 
-        .btn-acao-sidebar { margin: 10px; padding: 12px; background: #3a1a1a; color: #ff6b6b; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-acao-sidebar { margin: 10px; padding: 12px; background: #2f2f2f; color: var(--text-primary); border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-acao-sidebar.danger { background: #3a1a1a; color: #ff6b6b; margin-top: 0;}
 
-        /* ================= MAIN CHAT AREA ================= */
+        #config-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #2f2f2f; padding: 25px; border-radius: 12px; z-index: 200; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 1px solid #4d4d4d; }
+        #config-modal h3 { margin-bottom: 15px; color: var(--accent-color); }
+        #config-modal input { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #4d4d4d; background: #1a1a1a; color: white; margin-bottom: 15px; }
+        #config-modal button { padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-salvar { background: var(--accent-color); color: white; }
+        .btn-cancelar { background: #4d4d4d; color: white; margin-left: 10px; }
+
         #main-area { flex: 1; display: flex; flex-direction: column; position: relative; width: 100%; }
         #header { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #2f2f2f; }
         
         .header-left { display: flex; align-items: center; }
         #btn-menu { background: transparent; border: none; color: white; font-size: 1.5rem; cursor: pointer; margin-right: 15px; }
         #chat-titulo { font-weight: 600; color: var(--text-secondary); font-size: 1rem; }
-        
+        #btn-config-top { background: transparent; border: none; color: var(--text-secondary); font-size: 1.2rem; cursor: pointer; }
+
         #chat-box { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; }
 
-        /* ================= WELCOME SCREEN ================= */
         #welcome-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); text-align: center; }
         .logo-ia { font-size: 3rem; margin-bottom: 15px; background: linear-gradient(90deg, #10a37f, #3498db); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .sugestoes-grid { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
         .sugestao-btn { background: #2f2f2f; border: 1px solid #4d4d4d; color: var(--text-secondary); padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
         .sugestao-btn:hover { background: #3a3a3a; }
 
-        /* ================= MESSAGES ================= */
         .message-wrapper { display: flex; flex-direction: column; max-width: 800px; margin: 0 auto; width: 100%; }
         .message { padding: 15px 20px; line-height: 1.6; font-size: 1rem; position: relative; }
         .user-msg { background: transparent; color: white; align-self: flex-end; background: #2f2f2f; border-radius: 18px 18px 0 18px; max-width: 80%; }
         .ai-msg { background: transparent; align-self: flex-start; width: 100%; }
+        
+        .ai-msg img, .user-msg img { max-width: 100%; max-height: 300px; border-radius: 10px; margin-top: 5px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); object-fit: cover; }
+        .user-msg img { border: 2px solid #4d4d4d; }
         
         pre { background: var(--code-bg); padding: 15px; border-radius: 8px; overflow-x: auto; margin: 10px 0; border: 1px solid #333; }
         code { font-family: 'Courier New', Courier, monospace; color: #a5d6ff; font-size: 0.9rem; }
@@ -61,13 +69,21 @@
         .btn-acao { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.85rem; opacity: 0.7; }
         .btn-acao:hover { color: white; opacity: 1; }
 
-        /* ================= INPUT AREA ================= */
-        #input-container { padding: 20px; background: var(--bg-main); display: flex; justify-content: center; position: relative; }
-        .input-wrapper { display: flex; width: 100%; max-width: 800px; background: var(--bg-input); border-radius: 15px; padding: 5px 10px; border: 1px solid #4d4d4d; align-items: flex-end; }
+        #input-container { padding: 20px; background: var(--bg-main); display: flex; flex-direction: column; align-items: center; position: relative; }
+        
+        #preview-anexo { display: none; width: 100%; max-width: 800px; background: #2f2f2f; padding: 10px; border-radius: 10px 10px 0 0; border: 1px solid #4d4d4d; border-bottom: none; align-items: center; gap: 10px; }
+        #preview-img { width: 40px; height: 40px; border-radius: 5px; object-fit: cover; }
+        #btn-remover-anexo { background: #ff6b6b; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-weight: bold; line-height: 1; }
+
+        .input-wrapper { display: flex; width: 100%; max-width: 800px; background: var(--bg-input); border-radius: 15px; padding: 5px 10px; border: 1px solid #4d4d4d; align-items: flex-end; z-index: 2; }
+        
+        .btn-clip { background: transparent; color: var(--text-secondary); border: none; font-size: 1.5rem; padding: 10px; cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .btn-clip:hover { background: #3a3a3a; color: white; }
+        input[type="file"] { display: none; }
+
         #user-input { flex: 1; background: transparent; border: none; color: white; padding: 12px; outline: none; font-size: 1rem; resize: none; max-height: 150px; overflow-y: auto; line-height: 1.5; }
         .btn-controle { background: var(--text-primary); color: var(--bg-main); border: none; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-bottom: 8px; }
         .btn-controle:disabled { background: #4d4d4d; cursor: not-allowed; }
-        #btn-stop { background: transparent; color: #ff6b6b; border: 1px solid #ff6b6b; display: none; position: absolute; top: -40px; left: 50%; transform: translateX(-50%); padding: 5px 15px; border-radius: 15px; font-size: 0.8rem; cursor: pointer; z-index: 10;}
         
         .typing-indicator { display: flex; gap: 4px; padding: 15px; }
         .dot { width: 8px; height: 8px; background: var(--text-secondary); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
@@ -81,12 +97,21 @@
 </head>
 <body>
 
-    <div id="overlay" onclick="toggleSidebar()"></div>
+    <div id="overlay" onclick="fecharModais()"></div>
+
+    <div id="config-modal">
+        <h3>⚙️ Configurações da IA</h3>
+        <p style="font-size: 0.85rem; color: #b4b4b4; margin-bottom: 10px;">Para a IA enxergar fotos, insira sua chave do Google Gemini.</p>
+        <input type="password" id="api-key-input" placeholder="Cole sua API Key do Google aqui...">
+        <button class="btn-salvar" onclick="salvarApiKey()">Salvar Chave</button>
+        <button class="btn-cancelar" onclick="fecharModais()">Cancelar</button>
+    </div>
 
     <div id="sidebar">
         <button id="btn-novo-chat" onclick="iniciarNovoChat()"><span>+</span> Novo Chat</button>
         <div id="lista-chats"></div>
-        <button class="btn-acao-sidebar" onclick="limparTudo()">🗑 Limpar Dados</button>
+        <button class="btn-acao-sidebar" onclick="abrirConfig()">⚙️ API Key</button>
+        <button class="btn-acao-sidebar danger" onclick="limparTudo()">🗑 Limpar Dados</button>
     </div>
 
     <div id="main-area">
@@ -95,55 +120,74 @@
                 <button id="btn-menu" onclick="toggleSidebar()">☰</button>
                 <span id="chat-titulo">Novo Chat</span>
             </div>
+            <button id="btn-config-top" onclick="abrirConfig()">⚙️</button>
         </div> 
 
         <div id="chat-box"></div>
 
         <div id="input-container">
-            <button id="btn-stop" onclick="pararGeracao()">⏹ Parar</button>
+            <div id="preview-anexo">
+                <img id="preview-img" src="" alt="Preview">
+                <span style="flex:1; font-size: 0.9rem; color: #b4b4b4;">Imagem anexada</span>
+                <button id="btn-remover-anexo" onclick="removerAnexo()">X</button>
+            </div>
+
             <div class="input-wrapper">
-                <textarea id="user-input" rows="1" placeholder="Mande uma mensagem..." autocomplete="off"></textarea>
+                <label for="file-upload" class="btn-clip" title="Anexar Imagem">📎</label>
+                <input type="file" id="file-upload" accept="image/*">
+                
+                <textarea id="user-input" rows="1" placeholder="Mande uma mensagem ou foto..." autocomplete="off"></textarea>
                 <button id="send-btn" class="btn-controle" onclick="processarMensagem()">↑</button>
             </div>
         </div>
     </div>
 
     <script>
-        // ==========================================
-        // 1. STATE & ARQUITETURA
-        // ==========================================
+        const IMGBB_API_KEY = "8d0f19ce073c68383a8b4172f3e8f8bb"; 
+
         const AppState = {
             chats: JSON.parse(localStorage.getItem("meu_projeto_ia")) || [],
+            apiKey: localStorage.getItem("minha_api_key") || "",
             idChatAtual: null,
             isDigitando: false,
             autoScroll: true,
-            abortController: null,
+            imagemBase64Atual: null, 
             
             salvarBanco() {
                 localStorage.setItem("meu_projeto_ia", JSON.stringify(this.chats));
                 atualizarMenuLateral();
             },
-            getChatAtual() {
-                return this.chats.find(c => c.id === this.idChatAtual);
-            }
+            getChatAtual() { return this.chats.find(c => c.id === this.idChatAtual); }
         };
 
         const chatBox = document.getElementById("chat-box");
         const userInput = document.getElementById("user-input");
         const sendBtn = document.getElementById("send-btn");
-        const stopBtn = document.getElementById("btn-stop");
         const chatTitulo = document.getElementById("chat-titulo");
         const sidebar = document.getElementById("sidebar");
         const overlay = document.getElementById("overlay");
+        const configModal = document.getElementById("config-modal");
+        const apiKeyInput = document.getElementById("api-key-input");
+        const fileUpload = document.getElementById("file-upload");
+        const previewAnexo = document.getElementById("preview-anexo");
+        const previewImg = document.getElementById("preview-img");
 
         window.onload = () => {
             if (AppState.chats.length === 0) iniciarNovoChat();
             else abrirChat(AppState.chats[0].id);
+            if(!AppState.apiKey) setTimeout(() => abrirConfig(), 1000);
         };
 
-        function toggleSidebar() { 
-            sidebar.classList.toggle("aberto"); 
-            overlay.classList.toggle("ativo"); 
+        function toggleSidebar() { sidebar.classList.toggle("aberto"); overlay.classList.toggle("ativo"); }
+        function abrirConfig() { apiKeyInput.value = AppState.apiKey; configModal.style.display = "block"; overlay.classList.add("ativo"); if(sidebar.classList.contains("aberto")) sidebar.classList.remove("aberto"); }
+        function fecharModais() { configModal.style.display = "none"; sidebar.classList.remove("aberto"); overlay.classList.remove("ativo"); }
+        
+        function salvarApiKey() {
+            let key = apiKeyInput.value.trim();
+            // REMOVI A TRAVA CHATA AQUI! Agora aceita qualquer coisa que você colar!
+            AppState.apiKey = key;
+            localStorage.setItem("minha_api_key", key);
+            fecharModais();
         }
 
         userInput.addEventListener("input", function() {
@@ -153,10 +197,7 @@
         });
 
         userInput.addEventListener("keydown", function(event) {
-            if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                processarMensagem();
-            }
+            if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); processarMensagem(); }
         });
 
         chatBox.addEventListener("scroll", () => {
@@ -164,19 +205,51 @@
             AppState.autoScroll = bottom < 20; 
         });
 
-        // ==========================================
-        // 2. GERENCIAMENTO DE CHATS
-        // ==========================================
+        fileUpload.addEventListener("change", function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                AppState.imagemBase64Atual = e.target.result; 
+                previewImg.src = AppState.imagemBase64Atual;
+                previewAnexo.style.display = "flex"; 
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function removerAnexo() {
+            AppState.imagemBase64Atual = null;
+            fileUpload.value = "";
+            previewAnexo.style.display = "none";
+        }
+
+        async function hospedarImagemNaNuvem(base64Image) {
+            try {
+                let base64Data = base64Image.split(',')[1]; 
+                let formData = new FormData();
+                formData.append("image", base64Data);
+
+                let resposta = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                    method: "POST",
+                    body: formData
+                });
+                let dados = await resposta.json();
+                return dados.data.url; 
+            } catch (e) {
+                return null;
+            }
+        }
+
         function renderWelcomeScreen() {
             chatBox.innerHTML = `
                 <div id="welcome-screen">
-                    <div class="logo-ia">✦</div>
+                    <div class="logo-ia">👁️</div>
                     <h2>Como posso te ajudar hoje?</h2>
-                    <p style="margin-top:10px; font-size:0.9rem;">Powered by OpenAI Engine</p>
+                    <p style="margin-top:10px; font-size:0.9rem;">Visão Computacional Ativada</p>
                     <div class="sugestoes-grid">
-                        <button class="sugestao-btn" onclick="inserirTexto('Me explique um conceito complexo de forma simples')">🧠 Explicar Conceito</button>
                         <button class="sugestao-btn" onclick="inserirTexto('Escreva um código em HTML para um botão')">💻 Gerar Código</button>
-                        <button class="sugestao-btn" onclick="inserirTexto('Me ajude a organizar meus estudos')">📅 Produtividade</button>
+                        <button class="sugestao-btn" onclick="document.getElementById('file-upload').click()">📸 Enviar Imagem</button>
                     </div>
                 </div>
             `;
@@ -201,7 +274,7 @@
             chatTitulo.textContent = chat.titulo;
             chatBox.innerHTML = ""; 
             if (chat.mensagens.length === 0) renderWelcomeScreen();
-            else chat.mensagens.forEach(msg => desenharMensagemNaTela(msg.autor, msg.texto, true));
+            else chat.mensagens.forEach(msg => desenharMensagemNaTela(msg.autor, msg.texto, true, msg.isImage));
             rolarParaFinal();
             atualizarMenuLateral();
         }
@@ -219,18 +292,19 @@
         }
 
         function limparTudo() {
-            if(confirm("Isso vai apagar TODO o seu histórico. Tem certeza?")) {
-                localStorage.clear();
-                location.reload(); 
-            }
+            if(confirm("Isso vai apagar TODO o seu histórico. Tem certeza?")) { localStorage.clear(); location.reload(); }
         }
 
-        // ==========================================
-        // 3. MOTOR DA INTELIGÊNCIA REAL (OPENAI PROXY)
-        // ==========================================
         async function processarMensagem() {
             let text = userInput.value.trim();
+            if (text === "" && AppState.imagemBase64Atual) text = "Descreva esta imagem em detalhes.";
             if (text === "" || AppState.isDigitando) return; 
+
+            if (!AppState.apiKey) {
+                abrirConfig();
+                alert("Para a IA pensar e enxergar, insira a chave do Google Gemini!");
+                return;
+            }
 
             let chatAtual = AppState.getChatAtual();
             if (chatAtual.mensagens.length === 0) {
@@ -239,59 +313,89 @@
                 chatBox.innerHTML = ""; 
             }
 
-            chatAtual.mensagens.push({ autor: "user", texto: text });
+            let imagemParaIA = AppState.imagemBase64Atual;
+            let textoParaSalvarNoHistorico = text;
+
+            if (imagemParaIA) {
+                let htmlImg = `<div>${text}</div><img src="${imagemParaIA}" class="img-anexo">`;
+                desenharMensagemNaTela("user", htmlImg, true, true);
+                
+                let urlNaNuvem = await hospedarImagemNaNuvem(imagemParaIA);
+                textoParaSalvarNoHistorico = urlNaNuvem ? `<div>${text}</div><img src="${urlNaNuvem}" class="img-anexo">` : `<div>${text}</div><small>[Imagem anexada localmente]</small>`;
+            } else {
+                desenharMensagemNaTela("user", text, true);
+            }
+
+            chatAtual.mensagens.push({ autor: "user", texto: textoParaSalvarNoHistorico, isImage: !!imagemParaIA });
             AppState.salvarBanco();
-            desenharMensagemNaTela("user", text, true);
             
             userInput.value = "";
             userInput.style.height = "auto";
+            removerAnexo();
             rolarParaFinal();
 
             let loadingDiv = document.createElement("div");
-            loadingDiv.className = "message-wrapper";
-            loadingDiv.id = "loading-dots";
+            loadingDiv.className = "message-wrapper loading-dots";
             loadingDiv.innerHTML = `<div class="message ai-msg"><div class="typing-indicator"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
             chatBox.appendChild(loadingDiv);
             rolarParaFinal();
 
             AppState.isDigitando = true;
             sendBtn.disabled = true;
-            stopBtn.style.display = "block";
-            AppState.abortController = new AbortController();
 
+            let textoMinusculo = text.toLowerCase();
             let respostaPronta = "";
-            try {
-                let instrucao = "Você é um assistente virtual muito inteligente, sério e profissional. Responda sempre em português. Formate seus textos de forma bonita e use blocos de Markdown para código.";
-                let contexto = chatAtual.mensagens.map(m => `${m.autor === 'user' ? 'Usuário' : 'Você'}: ${m.texto}`).join("\n");
-                let promptFinal = `${instrucao}\n\nHistórico:\n${contexto}\n\nResponda a última mensagem.`;
+            let gerouImagem = false;
 
-                // A MÁGICA AQUI: O parâmetro ?model=openai força o servidor a usar o GPT-4o-Mini de graça!
-                let url = `https://text.pollinations.ai/${encodeURIComponent(promptFinal)}?model=openai`;
+            if (textoMinusculo.startsWith("gere uma imagem") || textoMinusculo.startsWith("desenhe") || textoMinusculo.startsWith("crie uma imagem")) {
+                let promptImagem = text.replace(/gere uma imagem de|desenhe um|desenhe uma|desenhe|crie uma imagem de/gi, "").trim();
+                let randomSeed = Math.floor(Math.random() * 100000);
+                let urlImagem = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptImagem)}?width=1024&height=1024&nologo=true&seed=${randomSeed}`;
+                respostaPronta = `Aqui está a sua imagem: <br><br> <img src="${urlImagem}" alt="${promptImagem}" onload="rolarParaFinal()">`;
+                gerouImagem = true;
+            } else {
+                try {
+                    let endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${AppState.apiKey}`;
+                    let partesDaMensagem = [{"text": `Você é um assistente brilhante. Responda: ${text}`}];
 
-                let resposta = await fetch(url, { signal: AppState.abortController.signal });
-                respostaPronta = await resposta.text();
-                
-            } catch (e) {
-                if (e.name === 'AbortError') respostaPronta = "*[Geração interrompida]*";
-                else respostaPronta = "⚠️ Erro de conexão com a rede neural. Tente novamente.";
+                    if (imagemParaIA) {
+                        let tipoBase64 = imagemParaIA.substring(imagemParaIA.indexOf(':') + 1, imagemParaIA.indexOf(';'));
+                        let dadosBase64 = imagemParaIA.split(',')[1];
+                        partesDaMensagem.push({
+                            "inline_data": { "mime_type": tipoBase64, "data": dadosBase64 }
+                        });
+                    }
+
+                    let resposta = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ "contents": [{"parts": partesDaMensagem}] })
+                    });
+                    
+                    let dados = await resposta.json();
+                    if(dados.error) throw new Error(dados.error.message);
+                    respostaPronta = dados.candidates[0].content.parts[0].text;
+                    
+                } catch (e) {
+                    respostaPronta = "⚠️ Erro de API. A chave informada é inválida ou o Google barrou a conexão. Erro: " + e.message;
+                }
             }
 
-            const loader = document.getElementById("loading-dots");
-            if(loader) chatBox.removeChild(loader); 
-            stopBtn.style.display = "none";
-            
-            efeitoMaquinaDeEscrever(respostaPronta, chatAtual);
+            chatBox.removeChild(loadingDiv); 
+
+            if (gerouImagem) {
+                desenharMensagemNaTela("ai", respostaPronta, true, true);
+                chatAtual.mensagens.push({ autor: "ai", texto: respostaPronta });
+                AppState.salvarBanco();
+                AppState.isDigitando = false;
+                sendBtn.disabled = false;
+            } else {
+                efeitoMaquinaDeEscrever(respostaPronta, chatAtual);
+            }
         }
 
-        function pararGeracao() {
-            if (AppState.abortController) AppState.abortController.abort();
-            AppState.isDigitando = false;
-        }
-
-        // ==========================================
-        // 4. PARSER MARKDOWN & MÁQUINA DE ESCREVER
-        // ==========================================
-        function formatarMarkdown(texto) {
+        function formatarMarkdown(texto, isHTML = false) {
+            if (isHTML) return texto; 
             let seguro = texto.replace(/</g, "&lt;").replace(/>/g, "&gt;");
             seguro = seguro.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
             seguro = seguro.replace(/`([^`]+)`/g, '<code style="background:#333; padding:2px 5px; border-radius:4px;">$1</code>');
@@ -300,27 +404,26 @@
             return seguro;
         }
 
-        function rolarParaFinal() {
-            if (AppState.autoScroll) chatBox.scrollTop = chatBox.scrollHeight;
-        }
+        function rolarParaFinal() { if (AppState.autoScroll) chatBox.scrollTop = chatBox.scrollHeight; }
 
-        function desenharMensagemNaTela(autor, texto, instantaneo = false) {
+        function desenharMensagemNaTela(autor, texto, instantaneo = false, isImage = false) {
             let wrapper = document.createElement("div");
             wrapper.className = "message-wrapper";
-            
             let div = document.createElement("div");
             div.className = `message ${autor === 'user' ? 'user-msg' : 'ai-msg'}`;
             
             if (autor === 'user') {
-                div.textContent = texto; 
+                if(isImage) div.innerHTML = texto; 
+                else div.textContent = texto; 
             } else {
-                div.innerHTML = formatarMarkdown(texto); 
-                let barraAcoes = document.createElement("div");
-                barraAcoes.className = "acoes-msg";
-                barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${texto.replace(/"/g, '&quot;').replace(/`/g, '\\`').replace(/\n/g, '\\n')}\`)">📋 Copiar</button>`;
-                div.appendChild(barraAcoes);
+                div.innerHTML = formatarMarkdown(texto, isImage); 
+                if(!isImage) {
+                    let barraAcoes = document.createElement("div");
+                    barraAcoes.className = "acoes-msg";
+                    barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${texto.replace(/"/g, '&quot;').replace(/`/g, '\\`').replace(/\n/g, '\\n')}\`)">📋 Copiar</button>`;
+                    div.appendChild(barraAcoes);
+                }
             }
-            
             wrapper.appendChild(div);
             chatBox.appendChild(wrapper);
             if (instantaneo) rolarParaFinal();
@@ -338,7 +441,6 @@
         function efeitoMaquinaDeEscrever(textoFinal, chatAtual) {
             let wrapper = document.createElement("div");
             wrapper.className = "message-wrapper";
-            
             let div = document.createElement("div");
             div.className = "message ai-msg";
             wrapper.appendChild(div);
@@ -349,8 +451,6 @@
             let textoAtual = ""; 
 
             function digitar() {
-                if (!AppState.isDigitando) return; 
-
                 if (i < textoFinal.length) {
                     textoAtual += textoFinal.substring(i, i + chunk);
                     div.innerHTML = formatarMarkdown(textoAtual); 
@@ -360,15 +460,12 @@
                 } else {
                     AppState.isDigitando = false;
                     sendBtn.disabled = false;
-                    stopBtn.style.display = "none";
                     userInput.focus(); 
-                    
                     let barraAcoes = document.createElement("div");
                     barraAcoes.className = "acoes-msg";
                     barraAcoes.innerHTML = `<button class="btn-acao" onclick="copiarTexto(this, \`${textoFinal.replace(/"/g, '&quot;').replace(/`/g, '\\`').replace(/\n/g, '\\n')}\`)">📋 Copiar</button>`;
                     div.appendChild(barraAcoes);
-
-                    chatAtual.mensagens.push({ autor: "ai", texto: textoFinal });
+                    chatAtual.mensagens.push({ autor: "ai", texto: textoFinal, isImage: false });
                     AppState.salvarBanco();
                 }
             }

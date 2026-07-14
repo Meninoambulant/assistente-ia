@@ -15,117 +15,25 @@
             --shadow: 0 0 10px rgba(47, 129, 247, 0.5); 
         }
 
-        body { 
-            background-color: var(--bg-color); 
-            color: var(--text-color); 
-            height: 100vh; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            overflow: hidden; 
-            padding-bottom: 90px; 
-        }
+        body { background-color: var(--bg-color); color: var(--text-color); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; padding-bottom: 90px; }
         
-        #app-wrapper {
-            width: 90%; 
-            max-width: 600px; 
-            height: 80vh; 
-            position: relative; /* Necessário para a sidebar fluir por cima */
-            display: flex;
-            background: #161b22; 
-            border: 1px solid #30363d; 
-            border-radius: 12px; 
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5); 
-            overflow: hidden;
-        }
+        #app-wrapper { width: 90%; max-width: 600px; height: 80vh; position: relative; display: flex; background: #161b22; border: 1px solid #30363d; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); overflow: hidden; }
 
-        /* ==================== MENU LATERAL (SIDEBAR) ==================== */
-        #sidebar {
-            width: 250px;
-            height: 100%;
-            background: #0d1117;
-            border-right: 1px solid #30363d;
-            position: absolute;
-            left: -250px; /* Escondido por padrão */
-            top: 0;
-            transition: left 0.3s ease;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #sidebar.aberto { left: 0; } /* Classe que faz ele aparecer */
-
-        #btn-novo-chat {
-            background: transparent;
-            color: var(--text-color);
-            border: 1px solid #30363d;
-            margin: 15px;
-            padding: 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: 0.2s;
-        }
+        /* MENU LATERAL (SIDEBAR) */
+        #sidebar { width: 250px; height: 100%; background: #0d1117; border-right: 1px solid #30363d; position: absolute; left: -250px; top: 0; transition: left 0.3s ease; z-index: 10; display: flex; flex-direction: column; }
+        #sidebar.aberto { left: 0; } 
+        #btn-novo-chat { background: transparent; color: var(--text-color); border: 1px solid #30363d; margin: 15px; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
         #btn-novo-chat:hover { background: #21262d; border-color: #8b949e; }
-
-        #lista-chats {
-            flex: 1;
-            overflow-y: auto;
-            padding: 0 10px;
-        }
-
-        .chat-item {
-            padding: 12px;
-            margin-bottom: 8px;
-            background: #161b22;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            transition: 0.2s;
-        }
+        #lista-chats { flex: 1; overflow-y: auto; padding: 0 10px; }
+        .chat-item { padding: 12px; margin-bottom: 8px; background: #161b22; border-radius: 6px; cursor: pointer; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: 0.2s; }
         .chat-item:hover { background: #21262d; }
         .chat-item.ativo { border-left: 3px solid var(--border-color); background: #21262d; }
 
-        /* ==================== ÁREA DO CHAT ==================== */
-        #chat-container { 
-            flex: 1;
-            display: flex; 
-            flex-direction: column; 
-            width: 100%;
-            transition: margin-left 0.3s ease;
-        }
-
-        #chat-header { 
-            display: flex;
-            align-items: center;
-            padding: 18px; 
-            border-bottom: 1px solid #30363d; 
-            font-size: 1.1rem; 
-            font-weight: 600; 
-            color: var(--border-color); 
-        }
-
-        #btn-menu {
-            background: transparent;
-            border: none;
-            color: var(--text-color);
-            font-size: 1.5rem;
-            cursor: pointer;
-            margin-right: 15px;
-        }
-
-        #chat-box { 
-            flex: 1; 
-            padding: 20px; 
-            overflow-y: auto; 
-            display: flex; 
-            flex-direction: column; 
-            gap: 15px; 
-        }
+        /* ÁREA DO CHAT */
+        #chat-container { flex: 1; display: flex; flex-direction: column; width: 100%; transition: margin-left 0.3s ease; }
+        #chat-header { display: flex; align-items: center; padding: 18px; border-bottom: 1px solid #30363d; font-size: 1.1rem; font-weight: 600; color: var(--border-color); }
+        #btn-menu { background: transparent; border: none; color: var(--text-color); font-size: 1.5rem; cursor: pointer; margin-right: 15px; }
+        #chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
         
         .message { padding: 14px 18px; border-radius: 10px; max-width: 85%; word-wrap: break-word; line-height: 1.5; font-size: 1rem; }
         .user-msg { background: #238636; color: #ffffff; align-self: flex-end; border-bottom-right-radius: 2px; }
@@ -145,15 +53,11 @@
 <body>
 
     <div id="app-wrapper">
-        <!-- MENU LATERAL -->
         <div id="sidebar">
             <button id="btn-novo-chat" onclick="iniciarNovoChat()">+ Novo Chat</button>
-            <div id="lista-chats">
-                <!-- Os históricos entram aqui -->
-            </div>
+            <div id="lista-chats"></div>
         </div>
 
-        <!-- CHAT PRINCIPAL -->
         <div id="chat-container">
             <div id="chat-header">
                 <button id="btn-menu" onclick="toggleSidebar()">☰</button>
@@ -169,13 +73,21 @@
 
     <script>
         // ==========================================
-        // SISTEMA DE BANCO DE DADOS LOCAL (LocalStorage)
+        // 1. STATE MANAGEMENT (Fim das Globais soltas)
         // ==========================================
-        
-        // Carrega os chats salvos no tablet ou cria uma lista vazia
-        let todosOsChats = JSON.parse(localStorage.getItem("meus_chats_ia")) || [];
-        let idChatAtual = null;
-        let iaDigitando = false;
+        const AppState = {
+            chats: JSON.parse(localStorage.getItem("meus_chats_ia")) || [],
+            idChatAtual: null,
+            isDigitando: false,
+            
+            salvarBanco() {
+                localStorage.setItem("meus_chats_ia", JSON.stringify(this.chats));
+                atualizarMenuLateral();
+            },
+            getChatAtual() {
+                return this.chats.find(c => c.id === this.idChatAtual);
+            }
+        };
 
         const chatBox = document.getElementById("chat-box");
         const userInput = document.getElementById("user-input");
@@ -183,67 +95,61 @@
         const sidebar = document.getElementById("sidebar");
         const listaChatsUi = document.getElementById("lista-chats");
 
-        // Ao abrir o site, inicializa o sistema
         window.onload = () => {
-            if (todosOsChats.length === 0) {
+            if (AppState.chats.length === 0) {
                 iniciarNovoChat();
             } else {
-                abrirChat(todosOsChats[0].id); // Abre o chat mais recente
+                abrirChat(AppState.chats[0].id);
             }
             atualizarMenuLateral();
         };
 
-        // Função para abrir/fechar o menu lateral
-        function toggleSidebar() {
-            sidebar.classList.toggle("aberto");
-        }
+        function toggleSidebar() { sidebar.classList.toggle("aberto"); }
 
-        // Função para criar um chat zerado
         function iniciarNovoChat() {
-            let novoId = Date.now(); // Gera um ID único baseado na data/hora
+            let novoId = Date.now(); 
             let novoChat = {
                 id: novoId,
                 titulo: "Nova Conversa...",
-                mensagens: [
-                    { autor: "ai", texto: "Olá! Sou o seu assistente virtual. Como posso ajudar você hoje?" }
-                ]
+                mensagens: [{ autor: "ai", texto: "Olá! Sou o seu assistente virtual. Como posso ajudar você hoje?" }]
             };
-            todosOsChats.unshift(novoChat); // Coloca no topo da lista
-            salvarNoBancoDeDados();
+            AppState.chats.unshift(novoChat); 
+            AppState.idChatAtual = novoId;
+            AppState.salvarBanco();
             abrirChat(novoId);
-            sidebar.classList.remove("aberto"); // Esconde o menu se tiver no tablet
+            sidebar.classList.remove("aberto"); 
         }
 
-        // Função para salvar no navegador
-        function salvarNoBancoDeDados() {
-            localStorage.setItem("meus_chats_ia", JSON.stringify(todosOsChats));
-            atualizarMenuLateral();
-        }
-
-        // Função para carregar as mensagens de um chat específico na tela
+        // ==========================================
+        // 2. SEGURANÇA CONTRA XSS E RENDENRIZAÇÃO
+        // ==========================================
         function abrirChat(id) {
-            idChatAtual = id;
-            let chat = todosOsChats.find(c => c.id === id);
+            AppState.idChatAtual = id;
+            let chat = AppState.getChatAtual();
             
-            chatBox.innerHTML = ""; // Limpa a tela
+            chatBox.innerHTML = ""; 
             
-            // Desenha todas as mensagens salvas
             chat.mensagens.forEach(msg => {
                 let div = document.createElement("div");
                 div.className = `message ${msg.autor === 'user' ? 'user-msg' : 'ai-msg'}`;
-                div.innerHTML = msg.texto; // Usamos innerHTML caso a IA tenha retornado quebras de linha
+                
+                // HIGIENE DE CÓDIGO AQUI: 
+                // textContent previne que tags HTML sejam executadas
+                div.textContent = msg.texto; 
+                // Depois que tá seguro, converte as quebras de linha reais para <br> visuais
+                div.innerHTML = div.innerHTML.replace(/\n/g, '<br>');
+                
                 chatBox.appendChild(div);
             });
             chatBox.scrollTop = chatBox.scrollHeight;
             atualizarMenuLateral();
         }
 
-        // Atualiza a barra lateral com os botões
         function atualizarMenuLateral() {
             listaChatsUi.innerHTML = "";
-            todosOsChats.forEach(chat => {
+            AppState.chats.forEach(chat => {
                 let div = document.createElement("div");
-                div.className = `chat-item ${chat.id === idChatAtual ? 'ativo' : ''}`;
+                div.className = `chat-item ${chat.id === AppState.idChatAtual ? 'ativo' : ''}`;
                 div.textContent = chat.titulo;
                 div.onclick = () => { abrirChat(chat.id); sidebar.classList.remove("aberto"); };
                 listaChatsUi.appendChild(div);
@@ -251,39 +157,42 @@
         }
 
         // ==========================================
-        // SISTEMA DE MENSAGENS E IA
+        // LÓGICA DE PROCESSAMENTO
         // ==========================================
-
         userInput.addEventListener("keypress", function(event) {
             if (event.key === "Enter") processarMensagem();
         });
 
         async function processarMensagem() {
             let text = userInput.value.trim();
-            if (text === "" || iaDigitando) return; 
+            if (text === "" || AppState.isDigitando) return; 
 
-            // Acha o chat atual na memória
-            let chatAtual = todosOsChats.find(c => c.id === idChatAtual);
+            let chatAtual = AppState.getChatAtual();
 
-            // Se for a primeira mensagem do usuário, muda o título do chat!
             if (chatAtual.mensagens.length === 1) {
                 chatAtual.titulo = text.length > 25 ? text.substring(0, 25) + "..." : text;
             }
 
-            // Salva e exibe a mensagem do usuário
+            // Salva apenas o texto puro (Seguro para o DB)
             chatAtual.mensagens.push({ autor: "user", texto: text });
-            salvarNoBancoDeDados();
-            abrirChat(idChatAtual); // Recarrega a tela com a msg nova
+            AppState.salvarBanco();
+            abrirChat(AppState.idChatAtual); 
             userInput.value = "";
 
             let textoMinusculo = text.toLowerCase();
 
-            // Ativa o Loading
             let loadingDiv = document.createElement("div");
             loadingDiv.className = "message ai-msg loading-text";
-            loadingDiv.textContent = "Processando...";
             chatBox.appendChild(loadingDiv);
             chatBox.scrollTop = chatBox.scrollHeight;
+
+            const frasesLoading = ["Processando...", "Analisando dados...", "Formulando resposta..."];
+            let frame = 0;
+            loadingDiv.textContent = frasesLoading[0]; 
+            let intervaloLoading = setInterval(() => {
+                frame = (frame + 1) % frasesLoading.length;
+                loadingDiv.textContent = frasesLoading[frame];
+            }, 600);
 
             let pediuDicionario = textoMinusculo.includes("significado de") || textoMinusculo.includes("o que significa") || textoMinusculo.includes("defina ");
             let pesquisaForte = textoMinusculo.includes("o que é") || textoMinusculo.includes("quem foi");
@@ -293,28 +202,32 @@
                 try {
                     if (pediuDicionario) respostaPronta = await buscarNoDicionario(textoMinusculo);
                     else if (pesquisaForte) respostaPronta = await buscarNaWikipedia(textoMinusculo);
-                    else respostaPronta = await falarComCerebroGlobal(chatAtual.mensagens);
+                    else respostaPronta = await falarComCerebroGlobal();
                 } catch (e) {
                     respostaPronta = "Desculpe, ocorreu um erro de rede. Pode tentar novamente?";
                 }
 
+                clearInterval(intervaloLoading); 
                 chatBox.removeChild(loadingDiv); 
                 
-                // Exibe com efeito de máquina de escrever e SALVA na memória
                 exibirMensagemIA(respostaPronta, chatAtual);
 
             }, 500); 
         }
 
         // ==========================================
-        // CÉREBRO GLOBAL (Memória Dinâmica)
+        // CÉREBRO LLM & APIS
         // ==========================================
-        async function falarComCerebroGlobal(historicoMensagens) {
+        async function falarComCerebroGlobal() {
             let personalidade = "Você é um assistente virtual profissional e educado.";
             
-            // Pega as últimas 8 mensagens do chat para dar contexto à IA
-            let historicoRecente = historicoMensagens.slice(-8).map(m => `${m.autor}: ${m.texto}`).join(" | ");
-            let promptCompleto = `${personalidade} Histórico da conversa: [${historicoRecente}]. Gere apenas a sua próxima resposta.`;
+            // Pega o histórico DINAMICAMENTE do chat atual!
+            let historicoRecente = AppState.getChatAtual().mensagens.slice(-8).map(m => `${m.autor}: ${m.texto}`).join(" | ");
+            
+            // A última mensagem do usuário é a última do array
+            let ultimaMensagem = AppState.getChatAtual().mensagens.slice(-1)[0].texto;
+
+            let promptCompleto = `${personalidade} Histórico: [${historicoRecente}]. Gere a sua próxima resposta para: "${ultimaMensagem}"`;
 
             try {
                 let resposta = await fetch(`https://text.pollinations.ai/${encodeURIComponent(promptCompleto)}`);
@@ -324,7 +237,6 @@
             }
         }
 
-        // DICIONÁRIO
         async function buscarNoDicionario(frase) {
             let palavra = frase.replace(/o que significa/g, '').replace(/significado de/g, '').replace(/defina/g, '').replace(/[?!.]/g, '').trim().split(" ")[0];
             try {
@@ -334,11 +246,10 @@
                     let match = dados[0].xml.match(/<def>(.*?)<\/def>/);
                     if (match && match[1]) return `Segundo o dicionário: ` + match[1].replace(/<[^>]*>/g, '').trim();
                 }
-                return await falarComCerebroGlobal([{ autor: 'user', texto: `Qual o significado de ${palavra}?` }]);
+                return await falarComCerebroGlobal();
             } catch (e) { throw e; }
         }
 
-        // WIKIPEDIA
         async function buscarNaWikipedia(frase) {
             let termoPesquisa = frase.toLowerCase().replace(/[?!.]/g, '').replace(/oque e|oque é|o que e|o que é|oq e|oq é|quem foi|quem e|quem é/g, '').replace(/um |uma |o |a /g, '').trim();
             if (termoPesquisa.length > 0) termoPesquisa = termoPesquisa.charAt(0).toUpperCase() + termoPesquisa.slice(1);
@@ -348,38 +259,37 @@
                 let res = await fetch(`https://pt.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(termoPesquisa)}`);
                 let dados = await res.json();
                 if (dados.type === 'standard' || dados.extract) return dados.extract;
-                else return await falarComCerebroGlobal([{ autor: 'user', texto: frase }]); 
+                else return await falarComCerebroGlobal(); 
             } catch (e) { throw e; }
         }
 
         // ==========================================
-        // MÁQUINA DE ESCREVER & SALVAMENTO
+        // OUTPUT E RENDERIZAÇÃO
         // ==========================================
         function exibirMensagemIA(textoFinal, chatAtual) {
             let aiMsgDiv = document.createElement("div");
             aiMsgDiv.className = "message ai-msg";
             chatBox.appendChild(aiMsgDiv);
             
-            iaDigitando = true;
+            AppState.isDigitando = true;
             sendBtn.disabled = true; 
             let i = 0;
 
             function digitar() {
                 if (i < textoFinal.length) {
+                    // textContent é seguro contra XSS durante a digitação
                     aiMsgDiv.textContent += textoFinal.charAt(i); 
                     i++;
                     chatBox.scrollTop = chatBox.scrollHeight; 
                     setTimeout(digitar, 15); 
                 } else {
-                    iaDigitando = false;
+                    AppState.isDigitando = false;
                     sendBtn.disabled = false;
                     userInput.focus(); 
                     
-                    // QUANDO TERMINAR DE DIGITAR, SALVA NO BANCO DE DADOS LOCAL!
-                    // Substitui quebras de linha por <br> para não quebrar o visual quando recarregar o site
-                    let textoSalvar = textoFinal.replace(/\n/g, '<br>');
-                    chatAtual.mensagens.push({ autor: "ai", texto: textoSalvar });
-                    salvarNoBancoDeDados();
+                    // Salva o texto PURO no banco de dados (A conversão pra HTML ocorre só na função abrirChat)
+                    chatAtual.mensagens.push({ autor: "ai", texto: textoFinal });
+                    AppState.salvarBanco();
                 }
             }
             digitar();

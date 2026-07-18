@@ -172,46 +172,6 @@
             transform: none;
         }
 
-        .loading {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .loading span {
-            width: 6px;
-            height: 6px;
-            background: #667eea;
-            border-radius: 50%;
-            animation: pulse 1.4s infinite;
-        }
-
-        .loading span:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-
-        .loading span:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 0.3;
-            }
-            50% {
-                opacity: 1;
-            }
-        }
-
-        .error {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            border-left: 4px solid #dc3545;
-        }
-
         .typing-indicator {
             display: flex;
             align-items: center;
@@ -300,13 +260,11 @@
         const sendBtn = document.getElementById('sendBtn');
         const chatMessages = document.getElementById('chatMessages');
 
-        // Ajustar altura do textarea automaticamente
         userInput.addEventListener('input', function() {
             this.style.height = 'auto';
             this.style.height = Math.min(this.scrollHeight, 100) + 'px';
         });
 
-        // Enviar com Enter (sem Shift)
         userInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -319,40 +277,31 @@
             
             if (!message) return;
 
-            // Desabilitar input
             userInput.disabled = true;
             sendBtn.disabled = true;
 
-            // Exibir mensagem do usuário
             addMessage(message, 'user');
             userInput.value = '';
             userInput.style.height = 'auto';
 
-            // Mostrar indicador de digitação
             const typingId = addTypingIndicator();
 
             try {
-                // 1. Extrair palavras e buscar significados
                 const words = extractWords(message);
                 const definitions = await getDefinitions(words);
                 
-                // 2. Criar contexto enriquecido
                 const enrichedContext = createContext(message, definitions);
                 
-                // 3. Enviar para Pollinations API
                 const response = await getPollinationsResponse(enrichedContext);
                 
-                // Remover indicador de digitação
                 removeTypingIndicator(typingId);
                 
-                // 4. Exibir resposta
                 addMessage(response, 'assistant');
             } catch (error) {
                 console.error('Erro:', error);
                 removeTypingIndicator(typingId);
                 addMessage(`❌ Erro ao processar sua mensagem: ${error.message}`, 'assistant');
             } finally {
-                // Reabilitar input
                 userInput.disabled = false;
                 sendBtn.disabled = false;
                 userInput.focus();
@@ -360,21 +309,18 @@
         }
 
         function extractWords(message) {
-            // Remove pontuação e divide em palavras únicas
             const words = message
                 .toLowerCase()
                 .replace(/[.,!?;:]/g, '')
                 .split(/\s+/)
-                .filter(word => word.length > 3); // Apenas palavras com mais de 3 caracteres
+                .filter(word => word.length > 3);
             
-            // Retorna palavras únicas
-            return [...new Set(words)].slice(0, 10); // Máximo 10 palavras
+            return [...new Set(words)].slice(0, 10);
         }
 
         async function getDefinitions(words) {
             const definitions = {};
             
-            // Buscar definição para cada palavra
             for (const word of words) {
                 try {
                     const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`, {
@@ -416,7 +362,6 @@
 
         async function getPollinationsResponse(context) {
             try {
-                // Usar endpoint correto da Pollinations API
                 const response = await fetch('https://api.pollinations.ai/openai/', {
                     method: 'POST',
                     mode: 'cors',
@@ -512,7 +457,6 @@
             return div.innerHTML;
         }
 
-        // Focus no input ao carregar
         userInput.focus();
     </script>
 </body>
